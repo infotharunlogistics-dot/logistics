@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="favNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#061527" />
+      <stop offset="50%" stop-color="#0a2240" />
+      <stop offset="100%" stop-color="#143560" />
+    </linearGradient>
+    <linearGradient id="favGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="60%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+
+  <!-- Hexagonal Shield Base -->
+  <polygon points="32,4 56,16 56,44 32,58 8,44 8,16" fill="url(#favNavy)" />
+  <polygon points="32,8 52,18 52,42 32,54 12,42 12,18" fill="none" stroke="url(#favGold)" stroke-width="2" />
+
+  <!-- Dynamic Speed Arrow -->
+  <polygon points="14,30 22,30 28,36 22,42 14,42 20,36" fill="url(#favGold)" />
+
+  <!-- Stylized Cargo Truck / TL Emblem in Center -->
+  <!-- Trailer Body -->
+  <rect x="23" y="24" width="16" height="15" rx="1" fill="#FFFFFF" />
+  <line x1="26" y1="28" x2="36" y2="28" stroke="url(#favGold)" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="26" y1="32" x2="34" y2="32" stroke="url(#favGold)" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Truck Cab -->
+  <path d="M 39 28 L 45 28 C 47 28 48 30 49 33 L 49 39 L 39 39 Z" fill="#FFFFFF" />
+  <polygon points="41,30 45,30 47,33 41,33" fill="#0a2240" />
+  <polygon points="48,36 51,35 51,37 48,37" fill="url(#favGold)" />
+
+  <!-- Wheels -->
+  <circle cx="28" cy="40" r="3.5" fill="#061527" stroke="url(#favGold)" stroke-width="1" />
+  <circle cx="35" cy="40" r="3.5" fill="#061527" stroke="url(#favGold)" stroke-width="1" />
+  <circle cx="45" cy="40" r="3.5" fill="#061527" stroke="url(#favGold)" stroke-width="1" />
+
+  <!-- Ground Trail -->
+  <line x1="16" y1="46" x2="48" y2="46" stroke="url(#favGold)" stroke-width="1.5" stroke-linecap="round" />
+</svg>
