@@ -54,6 +54,8 @@ export function App() {
   const [userLogs, setUserLogs] = useState([]);
   const [selectedPaymentTripId, setSelectedPaymentTripId] = useState(null);
   const [tripBoardInitialStatus, setTripBoardInitialStatus] = useState('all');
+  const [newTripInitialStep, setNewTripInitialStep] = useState(1);
+  const [openTrackTrigger, setOpenTrackTrigger] = useState(0);
   const [companySettings, setCompanySettings] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -159,16 +161,17 @@ export function App() {
 
   // Safe navigation with permission check
   const handleNavigate = (viewId, filter) => {
-    if (filter && viewId === 'status-board') {
-      setTripBoardInitialStatus(filter);
-    } else if (viewId === 'status-board' && !filter) {
-      setTripBoardInitialStatus('all');
+    if (viewId === 'status-board') {
+      setTripBoardInitialStatus(filter || 'all');
     }
-    if (viewId === 'users' && !isUserAdmin) {
+    if (viewId === 'new-trip') {
+      setNewTripInitialStep(filter === 2 || filter === 'step2' ? 2 : 1);
+    }
+    if ((viewId === 'users' || viewId === 'user-logs') && !isUserAdmin) {
       alert('Access restricted to Administrators.');
       return;
     }
-    if (!isUserAdmin && currentUser?.assigned_modules && !currentUser.assigned_modules.includes(viewId)) {
+    if (viewId !== 'dashboard' && !isUserAdmin && currentUser?.assigned_modules && !currentUser.assigned_modules.includes(viewId)) {
       alert('You do not have access permissions for this module. Please contact your administrator.');
       return;
     }
@@ -445,6 +448,7 @@ export function App() {
         canSwitchCompany={canUserSwitchCompany}
         onOpenTrackModal={() => {
           setCurrentView('dashboard');
+          setOpenTrackTrigger(prev => prev + 1);
         }}
       />
 
@@ -465,6 +469,7 @@ export function App() {
             invoices={accessibleInvoices}
             payments={payments}
             onRefresh={loadAllData}
+            openTrackTrigger={openTrackTrigger}
           />
         )}
 
@@ -478,6 +483,7 @@ export function App() {
             onAssignVehicleToTrips={handleAssignVehicleToTrips}
             onQuickAddVehicle={handleSaveVehicle}
             onQuickAddClient={handleSaveClient}
+            initialStep={newTripInitialStep}
           />
         )}
 
@@ -694,18 +700,20 @@ export function App() {
         onSelectCompany={handleSelectCompany}
       />
 
-      {/* Subtle Footer (Present only when on dashboard or scrollable bottom) */}
-      <footer className="no-print py-6 text-center text-xs text-slate-500 border-t border-slate-200/70 mt-12 bg-white/70">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <img src={logoImg} alt="Tharun Logistics" className="h-6 w-auto object-contain" />
-            <span className="font-black text-brand-navy tracking-wide">Tharun Logistics, Hosur</span>
-            <span className="text-slate-300">|</span>
-            <span className="text-[11px] font-bold tracking-widest text-brand-gold-dark uppercase">TRUST • TRANSPORT • TOGETHER</span>
+      {/* Subtle Footer (Hidden on dashboard to keep exact ERP dashboard silhouette) */}
+      {currentView !== 'dashboard' && (
+        <footer className="no-print py-6 text-center text-xs text-slate-500 border-t border-slate-200/70 mt-12 bg-white/70">
+          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center space-x-3">
+              <img src={logoImg} alt="Tharun Logistics" className="h-6 w-auto object-contain" />
+              <span className="font-black text-brand-navy tracking-wide">Tharun Logistics, Hosur</span>
+              <span className="text-slate-300">|</span>
+              <span className="text-[11px] font-bold tracking-widest text-brand-gold-dark uppercase">TRUST • TRANSPORT • TOGETHER</span>
+            </div>
+            <span className="font-semibold text-slate-600"></span>
           </div>
-          <span className="font-semibold text-slate-600"></span>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }

@@ -48,6 +48,12 @@ export function NewTripEntry({
 }) {
   const [activeStep, setActiveStep] = useState(initialStep); // 1 = Basic LR Entry, 2 = Assign Vehicle & Freight Hub
 
+  useEffect(() => {
+    if (initialStep) {
+      setActiveStep(initialStep);
+    }
+  }, [initialStep]);
+
   // Saved Locations & Consignees State
   const [savedLocations, setSavedLocations] = useState([]);
   const [savedConsignees, setSavedConsignees] = useState([]);

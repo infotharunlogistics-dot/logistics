@@ -1,37 +1,35 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Home, 
-  ChevronDown, 
-  Truck, 
-  FileText, 
-  CreditCard, 
-  Building2, 
-  Car, 
-  BarChart3, 
-  Settings as SettingsIcon, 
-  ArrowLeftRight, 
-  LogOut, 
-  Menu, 
-  X, 
-  PlusCircle, 
-  Search, 
-  ShieldCheck, 
-  Layers, 
-  Zap, 
-  CheckCircle2, 
-  Clock, 
-  Users
+import {
+  ChevronDown,
+  Truck,
+  FileText,
+  CreditCard,
+  Building2,
+  Car,
+  BarChart3,
+  Settings as SettingsIcon,
+  ArrowLeftRight,
+  LogOut,
+  Menu,
+  X,
+  PlusCircle,
+  Search,
+  Layers,
+  Zap,
+  CheckCircle2,
+  Clock,
+  Users,
+  ShieldCheck
 } from 'lucide-react';
-import logoImg from '../assets/logo.png';
 
-export function Navbar({ 
-  currentView, 
-  onNavigate, 
-  companySettings, 
-  currentUser, 
-  onLogout, 
-  onSwitchCompany, 
-  onOpenCompanyModal, 
+export function Navbar({
+  currentView,
+  onNavigate,
+  companySettings,
+  currentUser,
+  onLogout,
+  onSwitchCompany,
+  onOpenCompanyModal,
   canSwitchCompany,
   onOpenTrackModal
 }) {
@@ -60,400 +58,450 @@ export function Navbar({
     onNavigate(viewId, filter);
   };
 
+  const isUserAdmin = currentUser?.role === 'admin';
+  const companyLabel = (companySettings?.short_name || companySettings?.company_name || 'THARUN LOGISTICS').toUpperCase();
+
   return (
-    <header ref={navRef} className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 text-white shadow-lg select-none">
-      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
-          
-          {/* =========================================================================
-              LEFT: Brand Logo & Title (Fixed whitespace & shrink-0 to prevent wrapping)
-             ========================================================================= */}
-          <div className="flex items-center space-x-3 sm:space-x-5 min-w-0 shrink-0">
+    <header ref={navRef} className="sticky top-0 z-40 bg-[#109e63] border-b border-[#0d8653] text-white shadow-xs select-none no-print">
+      <div className="w-full max-w-[1160px] mx-auto px-3 sm:px-5">
+        <div className="flex items-center justify-between h-[46px]">
+
+          {/* Desktop Horizontal Navigation matching the exact ERP layout */}
+          <nav className="hidden lg:flex items-center space-x-1 text-[13px] font-medium w-full">
+
+            {/* Home */}
             <button
+              type="button"
               onClick={() => handleNav('dashboard')}
-              className="flex items-center space-x-3 group cursor-pointer text-left focus:outline-none shrink-0"
+              className={`px-3 py-2.5 text-[15px] font-normal transition cursor-pointer whitespace-nowrap ${
+                currentView === 'dashboard'
+                  ? 'text-white font-medium'
+                  : 'text-white/90 hover:text-white hover:bg-[#0d8653]'
+              }`}
             >
-              {/* Logo Emblem: Pure Hexagon Truck Icon (No Duplicate Text) */}
-              <div className="bg-white p-1.5 rounded-xl shadow-md border border-white/20 transition-transform group-hover:scale-105 shrink-0 flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12">
-                <img src={logoImg} alt="Tharun Logistics Icon" className="h-8 sm:h-9 w-8 sm:w-9 object-contain" />
-              </div>
-              <div className="hidden sm:flex flex-col justify-center leading-none shrink-0 select-none">
-                <span className="font-brand font-black text-lg lg:text-xl tracking-wider text-white group-hover:text-amber-400 transition whitespace-nowrap uppercase">
-                  THARUN <span className="text-amber-400 font-extrabold">LOGISTICS</span>
-                </span>
-                <span className="text-[9px] font-bold text-slate-400 tracking-[0.2em] uppercase whitespace-nowrap mt-0.5">
-                  Fleet & Logistics ERP
-                </span>
-              </div>
+              Home
             </button>
 
-            {/* =========================================================================
-                CENTER: NESTED NAVIGATION (Hierarchical Dropdowns, Settings removed)
-               ========================================================================= */}
-            <nav className="hidden lg:flex items-center space-x-1 text-xs font-bold shrink-0">
-              
-              {/* 1. Home Direct Button */}
+            {/* Booking ▾ */}
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => handleNav('dashboard')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-                  currentView === 'dashboard'
-                    ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                onClick={() => toggleDropdown('booking')}
+                className={`flex items-center space-x-1 px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'booking' || currentView === 'new-trip' || currentView === 'direct-invoice'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
                 }`}
               >
-                <Home className="w-4 h-4" />
-                <span>Home</span>
+                <span>Booking</span>
+                <ChevronDown className="w-3 h-3 opacity-85" />
               </button>
 
-              {/* 2. Bookings Dropdown (Nested) */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => toggleDropdown('bookings')}
-                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-                    openDropdown === 'bookings' || currentView === 'new-trip' || currentView === 'direct-invoice'
-                      ? 'bg-slate-800 text-white'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                  }`}
-                >
-                  <PlusCircle className="w-4 h-4 text-emerald-400" />
-                  <span>Bookings</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${openDropdown === 'bookings' ? 'rotate-180' : ''}`} />
-                </button>
+              {openDropdown === 'booking' && (
+                <div className="absolute left-0 top-full mt-0 w-60 bg-white rounded-b-lg rounded-tr-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('new-trip')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <PlusCircle className="w-4 h-4 text-[#109e63]" />
+                    <span>New Booking (LR Entry)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('direct-invoice')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <Zap className="w-4 h-4 text-blue-600" />
+                    <span>Direct Invoice Booking</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'all')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800 border-t border-slate-100"
+                  >
+                    <Layers className="w-4 h-4 text-slate-600" />
+                    <span>All Bookings Registry</span>
+                  </button>
+                </div>
+              )}
+            </div>
 
-                {openDropdown === 'bookings' && (
-                  <div className="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 text-slate-800 z-50 animate-scale-up">
-                    <button
-                      onClick={() => handleNav('new-trip')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-amber-50 flex items-start space-x-3 transition group"
-                    >
-                      <div className="p-2 rounded-lg bg-amber-100 text-amber-700 group-hover:bg-amber-500 group-hover:text-white transition mt-0.5">
-                        <PlusCircle className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-amber-700">New Booking (LR Entry)</p>
-                        <p className="text-[11px] text-slate-500">Create digital lorry receipt with freight rates</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleNav('direct-invoice')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-blue-50 flex items-start space-x-3 transition group"
-                    >
-                      <div className="p-2 rounded-lg bg-blue-100 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition mt-0.5">
-                        <Zap className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-blue-700">Direct Invoice Booking</p>
-                        <p className="text-[11px] text-slate-500">Instant bill generation without prior trip entry</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleNav('status-board', 'all')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-start space-x-3 transition group border-t border-slate-100"
-                    >
-                      <div className="p-2 rounded-lg bg-slate-100 text-slate-700 group-hover:bg-slate-800 group-hover:text-white transition mt-0.5">
-                        <Layers className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-slate-700">All Bookings Registry</p>
-                        <p className="text-[11px] text-slate-500">Complete log of all registered consignments</p>
-                      </div>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* 3. Operations Dropdown (Nested) */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => toggleDropdown('operations')}
-                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-                    openDropdown === 'operations' || currentView === 'status-board' || currentView === 'vehicles' || currentView === 'clients'
-                      ? 'bg-slate-800 text-white'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                  }`}
-                >
-                  <Truck className="w-4 h-4 text-blue-400" />
-                  <span>Operations</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${openDropdown === 'operations' ? 'rotate-180' : ''}`} />
-                </button>
-
-                {openDropdown === 'operations' && (
-                  <div className="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 text-slate-800 z-50 animate-scale-up">
-                    <button
-                      onClick={() => handleNav('status-board', 'in_transit')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-blue-50 flex items-start space-x-3 transition group"
-                    >
-                      <div className="p-2 rounded-lg bg-blue-100 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition mt-0.5">
-                        <Truck className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-blue-700">Trip Status Board</p>
-                        <p className="text-[11px] text-slate-500">Live kanban: Booked, In Transit & Delivered</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleNav('vehicles')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-indigo-50 flex items-start space-x-3 transition group"
-                    >
-                      <div className="p-2 rounded-lg bg-indigo-100 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white transition mt-0.5">
-                        <Car className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-700">Fleet Vehicles Directory</p>
-                        <p className="text-[11px] text-slate-500">Manage trucks, containers & profitability</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleNav('clients')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-purple-50 flex items-start space-x-3 transition group"
-                    >
-                      <div className="p-2 rounded-lg bg-purple-100 text-purple-700 group-hover:bg-purple-600 group-hover:text-white transition mt-0.5">
-                        <Building2 className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-purple-700">Client Accounts Directory</p>
-                        <p className="text-[11px] text-slate-500">Shippers, consignees & GST credentials</p>
-                      </div>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Accounts & Invoicing Dropdown (Nested) */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => toggleDropdown('accounts')}
-                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-                    openDropdown === 'accounts' || currentView === 'invoices' || currentView === 'payments'
-                      ? 'bg-slate-800 text-white'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                  }`}
-                >
-                  <CreditCard className="w-4 h-4 text-amber-400" />
-                  <span>Accounts & Billing</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${openDropdown === 'accounts' ? 'rotate-180' : ''}`} />
-                </button>
-
-                {openDropdown === 'accounts' && (
-                  <div className="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 text-slate-800 z-50 animate-scale-up">
-                    <button
-                      onClick={() => handleNav('invoices')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-emerald-50 flex items-start space-x-3 transition group"
-                    >
-                      <div className="p-2 rounded-lg bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition mt-0.5">
-                        <FileText className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-emerald-700">Tax Invoices (SAC 9965)</p>
-                        <p className="text-[11px] text-slate-500">GST compliant billing, PDF download & print</p>
-                      </div>
-                    </button>
-
-                    <button
-                      onClick={() => handleNav('payments')}
-                      className="w-full text-left px-4 py-2.5 hover:bg-blue-50 flex items-start space-x-3 transition group"
-                    >
-                      <div className="p-2 rounded-lg bg-blue-100 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition mt-0.5">
-                        <CreditCard className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-blue-700">Payments & Freight Ledger</p>
-                        <p className="text-[11px] text-slate-500">Advance receipts, balances & collections</p>
-                      </div>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* 5. Reports Direct Link */}
+            {/* Loading ▾ */}
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => handleNav('reports')}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
-                  currentView === 'reports'
-                    ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                onClick={() => toggleDropdown('loading')}
+                className={`flex items-center space-x-1 px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'loading'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
                 }`}
               >
-                <BarChart3 className="w-4 h-4 text-indigo-400" />
-                <span>Reports</span>
+                <span>Loading</span>
+                <ChevronDown className="w-3 h-3 opacity-85" />
               </button>
-            </nav>
-          </div>
 
-          {/* =========================================================================
-              RIGHT: Track Bookings, Firm Switcher, User Profile
-             ========================================================================= */}
-          <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
-            
-            {/* Quick Track Bookings Button */}
-            {onOpenTrackModal && (
+              {openDropdown === 'loading' && (
+                <div className="absolute left-0 top-full mt-0 w-56 bg-white rounded-b-lg rounded-tr-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'booked')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <Clock className="w-4 h-4 text-amber-600" />
+                    <span>Booked Loads (Pending Vehicle)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('new-trip', 2)}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <Truck className="w-4 h-4 text-[#109e63]" />
+                    <span>Assign Vehicle / Step 2</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Dispatch ▾ */}
+            <div className="relative">
               <button
                 type="button"
-                onClick={onOpenTrackModal}
-                className="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold shadow-xs transition cursor-pointer whitespace-nowrap shrink-0"
-                title="Search any LR Number or Consignment"
+                onClick={() => toggleDropdown('dispatch')}
+                className={`flex items-center space-x-1 px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'dispatch' || currentView === 'status-board'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
+                }`}
               >
-                <Search className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Track</span>
+                <span>Dispatch</span>
+                <ChevronDown className="w-3 h-3 opacity-85" />
               </button>
-            )}
 
-            {/* Operating Entity Switcher Pill */}
-            {canSwitchCompany && (
+              {openDropdown === 'dispatch' && (
+                <div className="absolute left-0 top-full mt-0 w-56 bg-white rounded-b-lg rounded-tr-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'in_transit')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <Truck className="w-4 h-4 text-blue-600" />
+                    <span>In Transit Vehicles</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'all')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <Layers className="w-4 h-4 text-slate-600" />
+                    <span>Trip Status Board</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('vehicles')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800 border-t border-slate-100"
+                  >
+                    <Car className="w-4 h-4 text-indigo-600" />
+                    <span>Fleet Vehicles Directory</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Receive ▾ */}
+            <div className="relative">
               <button
                 type="button"
-                onClick={onOpenCompanyModal || onSwitchCompany}
-                className="inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition cursor-pointer shadow-xs whitespace-nowrap shrink-0"
-                title="Switch Operating Firm / GSTIN"
+                onClick={() => toggleDropdown('receive')}
+                className={`flex items-center space-x-1 px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'receive'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
+                }`}
               >
-                <ArrowLeftRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="truncate max-w-[110px] sm:max-w-[140px]">
-                  {companySettings?.short_name || 'Tharun Logistics'}
-                </span>
+                <span>Receive</span>
+                <ChevronDown className="w-3 h-3 opacity-85" />
               </button>
-            )}
 
-            {/* User Profile Pill with Sign Out */}
-            {currentUser && (
-              <div className="flex items-center space-x-2 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700 text-xs shrink-0">
-                <div className="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
-                  {currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : 'T'}
+              {openDropdown === 'receive' && (
+                <div className="absolute left-0 top-full mt-0 w-56 bg-white rounded-b-lg rounded-tr-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'in_transit')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>Upload Received Copy (POD)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'completed')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <Layers className="w-4 h-4 text-emerald-700" />
+                    <span>Verified POD Consignments</span>
+                  </button>
                 </div>
-                <div className="text-left leading-tight hidden xl:block shrink-0">
-                  <span className="font-bold text-white block whitespace-nowrap">
-                    {currentUser.full_name || 'Tharun Admin'}
-                  </span>
-                  <span className="text-[10px] text-amber-400 uppercase font-semibold block">
-                    {currentUser.role || 'Admin'}
-                  </span>
+              )}
+            </div>
+
+            {/* Delivery ▾ */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleDropdown('delivery')}
+                className={`flex items-center space-x-1 px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'delivery'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
+                }`}
+              >
+                <span>Delivery</span>
+                <ChevronDown className="w-3 h-3 opacity-85" />
+              </button>
+
+              {openDropdown === 'delivery' && (
+                <div className="absolute left-0 top-full mt-0 w-56 bg-white rounded-b-lg rounded-tr-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'in_transit')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <Clock className="w-4 h-4 text-amber-600" />
+                    <span>Pending Deliveries</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('status-board', 'completed')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>Delivered Consignments</span>
+                  </button>
                 </div>
+              )}
+            </div>
 
-                <div className="h-4 w-[1px] bg-slate-700 mx-1 hidden sm:block" />
+            {/* Accounting ▾ */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleDropdown('accounting')}
+                className={`flex items-center space-x-1 px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'accounting' || currentView === 'invoices' || currentView === 'payments' || currentView === 'clients'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
+                }`}
+              >
+                <span>Accounting</span>
+                <ChevronDown className="w-3 h-3 opacity-85" />
+              </button>
 
+              {openDropdown === 'accounting' && (
+                <div className="absolute left-0 top-full mt-0 w-60 bg-white rounded-b-lg rounded-tr-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('invoices')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <FileText className="w-4 h-4 text-emerald-600" />
+                    <span>Tax Invoices (SAC 9965)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('payments')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <CreditCard className="w-4 h-4 text-blue-600" />
+                    <span>Payments & Freight Ledger</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('clients')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800 border-t border-slate-100"
+                  >
+                    <Building2 className="w-4 h-4 text-purple-600" />
+                    <span>Client Accounts Directory</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Reports */}
+            <button
+              type="button"
+              onClick={() => handleNav('reports')}
+              className={`px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                currentView === 'reports'
+                  ? 'bg-[#0d8653] text-white'
+                  : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
+              }`}
+            >
+              Reports
+            </button>
+
+            {/* Settings */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleDropdown('settings')}
+                className={`px-2.5 py-2.5 transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'settings' || currentView === 'settings' || currentView === 'users' || currentView === 'user-logs'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white/95 hover:bg-[#0d8653] hover:text-white'
+                }`}
+              >
+                Settings
+              </button>
+
+              {openDropdown === 'settings' && (
+                <div className="absolute left-0 top-full mt-0 w-52 bg-white rounded-b-lg rounded-tr-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  <button
+                    type="button"
+                    onClick={() => handleNav('settings')}
+                    className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                  >
+                    <SettingsIcon className="w-4 h-4 text-slate-600" />
+                    <span>System & GST Settings</span>
+                  </button>
+                  {isUserAdmin && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleNav('users')}
+                        className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                      >
+                        <Users className="w-4 h-4 text-blue-600" />
+                        <span>User Management</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNav('user-logs')}
+                        className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                        <span>Activity Audit Logs</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Company Dropdown (Right side next to Settings, matching screenshot layout) */}
+            <div className="relative ml-3">
+              <button
+                type="button"
+                onClick={() => toggleDropdown('company')}
+                className={`flex items-center space-x-1 px-3 py-2.5 uppercase tracking-wide transition cursor-pointer whitespace-nowrap ${
+                  openDropdown === 'company'
+                    ? 'bg-[#0d8653] text-white'
+                    : 'text-white hover:bg-[#0d8653]'
+                }`}
+              >
+                <span>{companyLabel}</span>
+                <ChevronDown className="w-3 h-3 opacity-85" />
+              </button>
+
+              {openDropdown === 'company' && (
+                <div className="absolute right-0 top-full mt-0 w-60 bg-white rounded-b-lg rounded-tl-lg shadow-xl border border-slate-200 py-1.5 text-slate-800 z-50">
+                  {currentUser && (
+                    <div className="px-4 py-2 border-b border-slate-100">
+                      <p className="text-xs font-bold text-slate-900">{currentUser.full_name || 'Tharun Admin'}</p>
+                      <p className="text-[10px] uppercase font-bold text-emerald-700">{currentUser.role || 'Admin'}</p>
+                    </div>
+                  )}
+                  {canSwitchCompany && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenDropdown(null);
+                        if (onOpenCompanyModal) onOpenCompanyModal();
+                        else if (onSwitchCompany) onSwitchCompany();
+                      }}
+                      className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                    >
+                      <ArrowLeftRight className="w-4 h-4 text-emerald-600" />
+                      <span>Switch Operating Firm</span>
+                    </button>
+                  )}
+                  {onOpenTrackModal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenDropdown(null);
+                        onOpenTrackModal();
+                      }}
+                      className="w-full text-left px-4 py-2 hover:bg-emerald-50 flex items-center space-x-2.5 text-xs font-semibold text-slate-800"
+                    >
+                      <Search className="w-4 h-4 text-cyan-600" />
+                      <span>Track Your Bookings</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenDropdown(null);
+                      if (onLogout) onLogout();
+                    }}
+                    className="w-full text-left px-4 py-2 hover:bg-rose-50 flex items-center space-x-2.5 text-xs font-semibold text-rose-600 border-t border-slate-100"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </nav>
+
+          {/* Mobile Top Bar */}
+          <div className="flex lg:hidden items-center justify-between w-full">
+            <button
+              type="button"
+              onClick={() => handleNav('dashboard')}
+              className="text-sm font-bold tracking-wide text-white uppercase"
+            >
+              {companyLabel}
+            </button>
+            <div className="flex items-center space-x-2">
+              {currentUser && (
                 <button
                   type="button"
                   onClick={onLogout}
                   title="Sign Out"
-                  className="text-slate-400 hover:text-rose-400 transition cursor-pointer p-0.5"
+                  className="p-1.5 rounded bg-[#0d8653] text-white"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" />
                 </button>
-              </div>
-            )}
-
-            {/* Mobile Hamburger Menu Toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer shrink-0"
-              aria-label="Toggle Navigation"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-1.5 rounded bg-[#0d8653] text-white"
+                aria-label="Toggle Menu"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
 
         </div>
       </div>
 
-      {/* =========================================================================
-          MOBILE ACCORDION DRAWER
-         ========================================================================= */}
+      {/* Mobile Dropdown Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-slate-950 border-t border-slate-800 px-4 py-3 space-y-2 text-xs font-bold animate-fade-in max-h-[85vh] overflow-y-auto">
-          {canSwitchCompany && (
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (onOpenCompanyModal) onOpenCompanyModal();
-                else if (onSwitchCompany) onSwitchCompany();
-              }}
-              className="w-full text-left py-2 px-3 rounded-xl bg-amber-500/15 text-amber-300 flex items-center space-x-2 border border-amber-500/20 mb-2"
-            >
-              <ArrowLeftRight className="w-4 h-4" />
-              <span>Firm: {companySettings?.short_name || 'Tharun Logistics'}</span>
-            </button>
-          )}
-
-          <button
-            onClick={() => handleNav('dashboard')}
-            className={`w-full text-left py-2 px-3 rounded-xl flex items-center space-x-2 ${
-              currentView === 'dashboard' ? 'bg-amber-500 text-slate-950 font-black' : 'text-slate-200 hover:bg-slate-800'
-            }`}
-          >
-            <Home className="w-4 h-4" />
-            <span>Dashboard Home</span>
-          </button>
-
-          <p className="text-[10px] uppercase font-bold text-slate-500 pt-2 border-t border-slate-800">Bookings</p>
-          <button
-            onClick={() => handleNav('new-trip')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <PlusCircle className="w-4 h-4 text-emerald-400" />
-            <span>New Booking (LR Entry)</span>
-          </button>
-          <button
-            onClick={() => handleNav('direct-invoice')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <Zap className="w-4 h-4 text-blue-400" />
-            <span>Direct Invoice Booking</span>
-          </button>
-
-          <p className="text-[10px] uppercase font-bold text-slate-500 pt-2 border-t border-slate-800">Operations</p>
-          <button
-            onClick={() => handleNav('status-board', 'all')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <Truck className="w-4 h-4 text-blue-400" />
-            <span>Trip Status Board</span>
-          </button>
-          <button
-            onClick={() => handleNav('vehicles')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <Car className="w-4 h-4 text-indigo-400" />
-            <span>Fleet Vehicles</span>
-          </button>
-          <button
-            onClick={() => handleNav('clients')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <Building2 className="w-4 h-4 text-purple-400" />
-            <span>Client Accounts</span>
-          </button>
-
-          <p className="text-[10px] uppercase font-bold text-slate-500 pt-2 border-t border-slate-800">Billing & Finance</p>
-          <button
-            onClick={() => handleNav('invoices')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <FileText className="w-4 h-4 text-emerald-400" />
-            <span>Tax Invoices</span>
-          </button>
-          <button
-            onClick={() => handleNav('payments')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <CreditCard className="w-4 h-4 text-amber-400" />
-            <span>Payments & Ledger</span>
-          </button>
-          <button
-            onClick={() => handleNav('reports')}
-            className="w-full text-left py-2 px-3 rounded-xl text-slate-200 hover:bg-slate-800 flex items-center space-x-2"
-          >
-            <BarChart3 className="w-4 h-4 text-cyan-400" />
-            <span>Reports & Analytics</span>
-          </button>
+        <div className="lg:hidden bg-[#0c8551] border-t border-[#0a7144] px-4 py-3 space-y-1.5 text-xs font-semibold">
+          <button onClick={() => handleNav('dashboard')} className="w-full text-left py-2 px-3 rounded bg-white/10 text-white">Home / Dashboard</button>
+          <button onClick={() => handleNav('new-trip')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Booking: New LR Entry</button>
+          <button onClick={() => handleNav('direct-invoice')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Booking: Direct Invoice</button>
+          <button onClick={() => handleNav('status-board', 'all')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Dispatch: Trip Status Board</button>
+          <button onClick={() => handleNav('invoices')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Accounting: Tax Invoices</button>
+          <button onClick={() => handleNav('payments')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Accounting: Payments Ledger</button>
+          <button onClick={() => handleNav('clients')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Clients Directory</button>
+          <button onClick={() => handleNav('vehicles')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Fleet Vehicles</button>
+          <button onClick={() => handleNav('reports')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Reports</button>
+          <button onClick={() => handleNav('settings')} className="w-full text-left py-2 px-3 rounded hover:bg-white/10 text-white">Settings</button>
         </div>
       )}
     </header>
